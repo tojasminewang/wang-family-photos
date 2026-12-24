@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add your trip photos · The Wang Family Journey</title>
+<meta name="description" content="Open a folder and add photos from your phone. You don’t need an account.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: https://sxtyfjnravoiqzucecus.supabase.co; connect-src https://sxtyfjnravoiqzucecus.supabase.co; base-uri 'none'; form-action 'none'">
+<!-- Where photos are sent: supabase/functions/drop. The local preview swaps in its own. -->
+<meta name="drop-api" content="https://sxtyfjnravoiqzucecus.supabase.co/functions/v1/drop">
+<link rel="preconnect" href="https://sxtyfjnravoiqzucecus.supabase.co" crossorigin>
+<meta name="theme-color" content="#faf3ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Wang Family Journey">
+<meta property="og:title" content="Add your trip photos">
+<meta property="og:description" content="Open a folder and add photos from your phone. You don’t need an account.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/playpen-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="airmail" aria-hidden="true"></div>
+<main class="page" id="page">
+  <header class="head">
+    <p class="eyebrow"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="rotate(45 12 12)" d="M12 1.5c.9 0 1.6.9 1.6 2V9l7.9 4.6v2.2l-7.9-2.4v5l2.3 1.7v1.7L12 21l-3.9 1.1v-1.7l2.3-1.7v-5l-7.9 2.4v-2.2L10.4 9V3.5c0-1.1.7-2 1.6-2z"/></svg>The Wang Family Journey</p>
+    <h1 id="title">Add your trip photos</h1>
+    <p class="lede" id="lede">Open a folder, or make a new one, and add photos from your phone. You don’t need an account.</p>
+  </header>
+
+  <p class="status" id="loading" role="status">Getting ready…</p>
+  <noscript><p class="status status--warn">This page needs JavaScript to send photos. Please turn it on, then open the link again.</p></noscript>
+
+  <section class="card" id="trouble" aria-labelledby="trouble-title" hidden>
+    <h2 id="trouble-title" tabindex="-1"></h2>
+    <p class="hint" id="trouble-text"></p>
+    <div class="actions"><button class="btn btn--small" id="trouble-again" type="button">Try again</button></div>
+  </section>
+
+  <section class="view" id="home" aria-labelledby="home-title" hidden>
+    <div class="row-head">
+      <h2 id="home-title" tabindex="-1">Folders</h2>
+      <p class="count" id="home-count"></p>
+    </div>
+    <p class="status" id="home-empty" hidden>No folders yet. Make the first one, like “Paris 2019” or “Grandma’s lake house”.</p>
+    <form class="card tag" id="newf" hidden>
+      <span class="tag__hole" aria-hidden="true"></span>
+      <p class="kicker">New folder</p>
+      <label class="display question" for="newf-name">Where was it?</label>
+      <input class="field" id="newf-name" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="e.g. Paris, summer 2019" aria-describedby="newf-hint" required>
+      <p class="hint" id="newf-hint">One folder for each place. If you don’t know where some photos are from, call it “Not sure”.</p>
+      <p class="status status--warn" id="newf-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn btn--small" id="newf-go" type="submit">Make folder</button>
+        <button class="link" id="newf-cancel" type="button">Cancel</button>
+      </div>
+    </form>
+    <div class="folders" id="folders">
+      <button class="folder folder--new" id="new-tile" type="button">
+        <span class="folder__plus" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="folder__name">New folder</span>
+        <span class="folder__count">One for each place</span>
+      </button>
+    </div>
+    <section class="card share" id="share" aria-labelledby="share-title" hidden>
+      <h2 class="h3" id="share-title">Let other people add photos</h2>
+      <p class="hint">Send them this link. They don’t need an account, and they can’t see anyone else’s photos.</p>
+      <p class="share__link" id="share-link"></p>
+      <div class="actions"><button class="btn btn--small btn--plain" id="share-go" type="button">Share the link</button></div>
+    </section>
+  </section>
+
+  <section class="view" id="folder" aria-labelledby="f-name" hidden>
+    <button class="back" id="back" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All folders</button>
+    <div class="card tag">
+      <span class="tag__hole" aria-hidden="true"></span>
+      <p class="kicker">Folder</p>
+      <h2 class="folder-title" id="f-name" tabindex="-1"></h2>
+      <p class="count" id="f-count"></p>
+      <div class="who" id="who-row">
+        <label for="who">Your name <span class="opt">Optional</span></label>
+        <input class="field" id="who" type="text" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="So we know who to thank">
+      </div>
+      <label class="btn" id="add">
+        <input class="sr-only" id="file" type="file" accept="image/*" multiple>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>Add photos</span>
+      </label>
+      <div class="tools" id="tools" hidden>
+        <button class="link link--quiet" id="rename-btn" type="button">Rename</button>
+        <button class="link link--quiet" id="delete-btn" type="button" hidden>Delete folder</button>
+      </div>
+      <form class="inline-form" id="rename-form" hidden>
+        <label class="sr-only" for="rename-name">New name for this folder</label>
+        <input class="field" id="rename-name" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" required>
+        <p class="status status--warn" id="rename-error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn btn--small" id="rename-go" type="submit">Save name</button>
+          <button class="link" id="rename-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+      <div class="confirm" id="del-confirm" role="group" aria-label="Delete this folder" hidden>
+        <p>Delete this empty folder?</p>
+        <div class="actions">
+          <button class="pill pill--danger" id="del-yes" type="button">Delete</button>
+          <button class="pill" id="del-no" type="button">Keep it</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" id="send" aria-labelledby="send-title" hidden>
+      <div class="row-head">
+        <h2 class="send__title" id="send-title" aria-live="polite">Sending…</h2>
+        <p class="count" id="send-count"></p>
+      </div>
+      <div class="bar" id="bar-wrap" role="progressbar" aria-labelledby="send-title" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span id="bar"></span></div>
+      <ul class="queue" id="queue"></ul>
+      <p class="thanks" id="thanks" hidden>Thank you!</p>
+      <p class="hint" id="send-hint"></p>
+      <div class="actions">
+        <button class="btn btn--small" id="resume" type="button" hidden>Keep sending</button>
+        <button class="link" id="clear" type="button" hidden>Hide this</button>
+      </div>
+    </section>
+
+    <form class="card" id="note">
+      <label class="display note__title" for="note-text">Got a story from <span class="trip" id="note-trip"></span>? <span class="opt">Optional</span></label>
+      <textarea class="field" id="note-text" rows="3" maxlength="5000" placeholder="Who came, the funniest moment, the best thing you ate…"></textarea>
+      <div class="actions">
+        <button class="btn btn--small btn--plain" id="note-go" type="submit" hidden>Send story</button>
+        <p class="status" id="note-status" role="status"></p>
+      </div>
+    </form>
+
+    <section class="photos" id="mine" aria-labelledby="mine-title" hidden>
+      <div class="row-head">
+        <h2 class="h3" id="mine-title">What you’ve sent</h2>
+        <p class="count" id="mine-count"></p>
+      </div>
+      <p class="empty" id="mine-empty" hidden></p>
+      <ul class="grid" id="grid"></ul>
+      <p class="hint" id="mine-hint">Sent the wrong one? Tap its ✕ to take it back.</p>
+    </section>
+
+    <section class="photos" id="stories" aria-labelledby="stories-title" hidden>
+      <h2 class="h3" id="stories-title">Stories</h2>
+      <ul class="stories" id="stories-list"></ul>
+    </section>
+  </section>
+
+  <footer class="foot" id="foot" hidden>
+    <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="foot-private">The location saved in a photo is taken off before it’s sent. Other people with this link can’t see your photos.</span></p>
+    <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="foot-next">Some of them may go on The Wang Family Journey, our travel site, which anyone can open.</span></p>
+  </footer>
+</main>
+<dialog class="viewer" id="viewer" aria-label="Photo">
+  <img id="viewer-img" alt="">
+  <button class="viewer__x" id="viewer-x" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M17 7 7 17M7 7l10 10"/></svg></button>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
